@@ -1,0 +1,24 @@
+# Codex Orchestrate
+
+A Codex skill for turning a goal into a staged plan and picking it up again in another session. Adapted from [Claude Orchestrate](https://github.com/mmgghh/claude-orchestrate).
+
+From this repository, make the skill available to your local Codex sessions:
+
+```sh
+mkdir -p ~/.agents/skills
+ln -s "$PWD" ~/.agents/skills/codex-orchestrate
+```
+
+In a new session in the project where you want work done, try:
+
+```text
+$codex-orchestrate migrate our CLI configuration format and preserve existing configs
+```
+
+Review the draft, then reply `approve` for one stage per invocation or `approve auto` to continue until completion or a blocker. To resume, give Codex the saved plan:
+
+```text
+$codex-orchestrate docs/orchestrate/plan.md
+```
+
+The checklist and progress log stay in the target project. Stage summaries include the checks performed. Fresh-session reminders appear at manual checkpoints.

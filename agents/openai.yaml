@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Orchestrate"
+  short_description: "Plan, run, and resume multi-stage projects"
+  default_prompt: "Use $codex-orchestrate to break my project into stages and show me the plan for approval."
