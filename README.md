@@ -2,12 +2,17 @@
 
 A Codex skill for turning a goal into a staged plan and picking it up again in another session. Adapted from [Claude Orchestrate](https://github.com/mmgghh/claude-orchestrate).
 
-From this repository, make the skill available to your local Codex sessions:
+## Install from GitHub
 
-```sh
-mkdir -p ~/.agents/skills
-ln -s "$PWD" ~/.agents/skills/codex-orchestrate
+Paste this into Codex:
+
+```text
+$skill-installer Install the skill from https://github.com/mmgghh/codex-orchestrate using repository path "." and install name "codex-orchestrate".
 ```
+
+The installer needs read access to the GitHub repository. Once installed, you can use the skill in any project.
+
+## Run a project
 
 In a new session in the project where you want work done, try:
 
