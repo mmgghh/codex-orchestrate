@@ -7,6 +7,20 @@ description: Plan and execute a multi-stage project through reviewable stages, o
 
 A plan file carries the brief, approval, execution mode and task checklist across sessions. If assigned a single stage as a runner, go directly to **Run a stage**.
 
+## Choose the model by task
+
+Apply this routing in both manual and auto mode. Honor explicit user model choices.
+
+| Work | Model | Reasoning effort |
+| --- | --- | --- |
+| Write or revise the plan, choose architecture, reason through calculations, diagnose ambiguous failures, review high-impact decisions | `gpt-6.2-astra` | `high` |
+| Implement a bounded change that requires coding judgment, integrate related edits, or interpret nontrivial test failures | `gpt-6.2-sol` | `medium` |
+| Locate named callers, extract facts, apply specified mechanical edits, execute known checks, summarize failures | `gpt-6-luna` | `low` |
+
+The main session coordinates and owns approval and acceptance. A skill cannot switch its host model. When the host already uses Astra/high, do the planning and difficult reasoning there. With a different host, delegate those decisions to an Astra/high planner and use its plan or verdict. Pass the brief, relevant constraints and decision to be made.
+
+On each agent spawn, set the actual `model` and `reasoning_effort` arguments from the table. Use a fresh context (`fork_turns: "none"` where supported) and send only the relevant paths, task and acceptance check. Group related routine work into one Luna call. The current owner can perform a single cheap command or checkpoint inline when handing it off would duplicate more context than the work needs. If model selection or delegation is unavailable, use the closest available capability and mention the fallback. Escalate unexpected design choices or ambiguous results to the appropriate tier with the evidence already gathered.
+
 ## Start or resume
 
 - Given a goal, follow [Planning](references/planning.md).
@@ -18,7 +32,7 @@ A plan file carries the brief, approval, execution mode and task checklist acros
 
 ## Run a stage
 
-Select the earliest unfinished stage. Run tasks within each track in order and honor explicit dependencies across tracks. Confirm referenced prerequisites exist and are complete before starting dependent work. Serialize tasks with overlapping writes, shared fixtures or dependent checks. Work directly on small edits. For independent substantial tasks use up to three fresh Codex workers within the available delegation limits.
+Select the earliest unfinished stage. Run tasks within each track in order and honor explicit dependencies across tracks. Confirm referenced prerequisites exist and are complete before starting dependent work. Serialize tasks with overlapping writes, shared fixtures or dependent checks. Route work by the table above. Run up to three independent workers within the available delegation limits.
 
 Give each worker the workspace, plan path, task ID, allowed files, relevant constraints and check command. Use a fresh context where supported. Ask it to preserve concurrent edits, leave plan updates and commits to the stage owner, and return changed files, check results, blockers and any handoff in ten lines or fewer. Collect and close finished workers. When delegation is unavailable or restricted, complete the tasks locally within the same stage boundary.
 
@@ -30,6 +44,6 @@ After each verified task, tick its box and append a line with its ID, outcome an
 
 **Manual mode.** Run one stage, summarize verified work and stop. Give the exact resume invocation, such as `$codex-orchestrate docs/orchestrate/plan.md`, for the current or a fresh Codex session.
 
-**Auto mode.** Assign one fresh runner at a time the skill path, plan path, stage number, and instruction to run only that stage. The runner owns its workers, checkpoints and checks, then returns a short result. It never starts the next stage. If fresh runners are unavailable, disclose that and apply the same checkpoints locally. After each stage, re-read the checklist and verify the acceptance result. Stop for a reported blocker. If a runner returns early without a blocker, reconcile its work and retry the unfinished stage once. Stop if still incomplete. Report completion after the final stage passes.
+**Auto mode.** Assign one fresh runner at a time the skill path, plan path, stage number, and instruction to run only that stage. Select the runner by the most demanding work it must do itself. A stage of mechanical edits and known checks can run entirely on Luna/low. The runner handles work at its own tier directly, delegates other tasks by the table when available, and returns checkpoint and check results. If a new decision exceeds its tier and it cannot delegate, it hands the evidence to the coordinator for resolution before advancing. It never starts the next stage. If fresh runners are unavailable, disclose that and apply the same checkpoints locally. After each stage, re-read the checklist and verify the acceptance result. Stop for a reported blocker. If a runner returns early without a blocker, reconcile its work and retry the unfinished stage once. Stop if still incomplete. Report completion after the final stage passes.
 
 When a long session needs a context reset, finish or checkpoint the active task first. Provide the plan path and resume invocation. Automatic mode can continue through fresh runners without requiring the user to start new chats.

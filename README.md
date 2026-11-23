@@ -22,3 +22,5 @@ $codex-orchestrate docs/orchestrate/plan.md
 ```
 
 The checklist and progress log stay in the target project. Stage summaries include the checks performed. Fresh-session reminders appear at manual checkpoints.
+
+Both modes use Astra/high for planning, calculations and difficult decisions, Sol/medium for bounded implementation, and Luna/low for routine searches, mechanical edits and known checks. Auto mode can give a whole routine stage to Luna. Your session keeps its selected model. If you start from a different model, the skill requests an Astra/high planner when delegation is available.

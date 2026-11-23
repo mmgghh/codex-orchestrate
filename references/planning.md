@@ -2,7 +2,7 @@
 
 Inspect the repository instructions, top-level layout and README briefly. Reflect the goal in one or two lines. Invite constraints and ask only questions that change scope, priorities or hard-to-reverse choices. Give a recommended answer for each. If the user already supplied a complete brief, proceed to the draft. A reply of `go` during intake accepts the proposed defaults.
 
-Save the brief and stages in `docs/orchestrate/plan.md` unless repository instructions or the user specify another location. If occupied, choose an unused descriptive filename. Preserve the user's constraints and wording where it matters. For larger projects, a fresh planning worker can explore the relevant code and propose stages. The orchestrator owns the saved draft.
+Save the brief and stages in `docs/orchestrate/plan.md` unless repository instructions or the user specify another location. If occupied, choose an unused descriptive filename. Preserve the user's constraints and wording where it matters. Use the Astra/high planner defined in SKILL.md to write the stages, dependencies and checks. It can ask Luna/low for focused repository facts. Keep the draft at the agreed path and use the same planner tier for substantive revisions.
 
 ```markdown
 # Plan — <goal>
