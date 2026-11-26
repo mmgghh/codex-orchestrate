@@ -9,15 +9,15 @@ A plan file carries the brief, approval, execution mode and task checklist acros
 
 ## Choose the model by task
 
-Apply this routing in both manual and auto mode. Honor explicit user model choices.
+Apply this routing in both manual and auto mode. Honor explicit user model and effort choices. Before the first Astra task, use the effort specified by the user or recorded in the plan. If neither exists, ask “Which reasoning effort should Astra use for this plan, medium or high?” Wait for the answer and record it as `Astra effort` in the plan when creating or updating it. Pass the choice to stage runners and reuse it on resume unless the user changes it.
 
 | Work | Model | Reasoning effort |
 | --- | --- | --- |
-| Write or revise the plan, choose architecture, reason through calculations, diagnose ambiguous failures, review high-impact decisions | `gpt-6.2-astra` | `high` |
+| Write or revise the plan, choose architecture, reason through calculations, diagnose ambiguous failures, review high-impact decisions | `gpt-6.2-astra` | User-selected (medium or high) |
 | Implement a bounded change that requires coding judgment, integrate related edits, or interpret nontrivial test failures | `gpt-6.2-sol` | `medium` |
 | Locate named callers, extract facts, apply specified mechanical edits, execute known checks, summarize failures | `gpt-6-luna` | `low` |
 
-The main session coordinates and owns approval and acceptance. A skill cannot switch its host model. When the host already uses Astra/high, do the planning and difficult reasoning there. With a different host, delegate those decisions to an Astra/high planner and use its plan or verdict. Pass the brief, relevant constraints and decision to be made.
+The main session coordinates and owns approval and acceptance. A skill cannot switch its host model. When the host already uses Astra at the selected effort, do the planning and difficult reasoning there. With a different host, delegate those decisions to an Astra planner at the selected effort and use its plan or verdict. Pass the brief, relevant constraints and decision to be made.
 
 On each agent spawn, set the actual `model` and `reasoning_effort` arguments from the table. Use a fresh context (`fork_turns: "none"` where supported) and send only the relevant paths, task and acceptance check. Group related routine work into one Luna call. The current owner can perform a single cheap command or checkpoint inline when handing it off would duplicate more context than the work needs. If model selection or delegation is unavailable, use the closest available capability and mention the fallback. Escalate unexpected design choices or ambiguous results to the appropriate tier with the evidence already gathered.
 
@@ -25,7 +25,7 @@ On each agent spawn, set the actual `model` and `reasoning_effort` arguments fro
 
 - Given a goal, follow [Planning](references/planning.md).
 - Given a plan path, open that plan. If an explicit path is missing, report it.
-- With no argument, look for unfinished `docs/orchestrate/plan*.md` files. Resume the sole match, ask which if several match, or ask for a goal if none match.
+- With no argument, look for unfinished plans matching `docs/orchestrate/????-??-??-*-plan.md` or the older `docs/orchestrate/plan*.md` pattern. Resume the sole match, ask which if several match, or ask for a goal if none match.
 - On resume, read the brief, status, mode, stage headings, dependencies and open items. Check the latest progress entries for this plan. Inspect the worktree and recorded checks before repeating interrupted work.
 - Present a draft for review as described in Planning. A direct request to run an existing checklist without status is sufficient approval. When discovering one without status or receiving an unclear status, confirm before execution. Use manual mode if the mode is absent. For a checklist using task headings and nested steps, preserve its format. Treat a plan without stages as one stage.
 - Briefly report mode, next stage, next task and any blocker. If everything is checked, report completion. Honor explicit mode changes and record them in the plan.
@@ -38,11 +38,11 @@ Give each worker the workspace, plan path, task ID, allowed files, relevant cons
 
 The stage owner verifies changes and check results against the task. On failure, diagnose and try one focused recovery, using a fresh worker when appropriate. If still blocked, leave the task open, record the failing check and report what is needed. Do not repeat external actions with an unknown outcome until their state is verified.
 
-After each verified task, tick its box and append a line with its ID, outcome and check result to `<plan-directory>/progress/<plan-stem>/log.md`. Include details another session needs to resume. When the approved workflow includes commits, commit only the verified task changes and its checkpoint. Preserve unrelated staged and unstaged work, including other edits to the same file. If repository instructions exclude plan artifacts from Git, keep checkpoints local. Verify the combined stage using its acceptance check before advancing. If integration fails, reopen the affected task or add an unchecked repair item and record the blocker.
+After each verified task, tick its box and create the progress directory as needed and append a line with its ID, outcome and check result to `<plan-directory>/progress/<plan-stem>/log.md`. Include details another session needs to resume. When the approved workflow includes commits, commit only the verified task changes and its checkpoint. Preserve unrelated staged and unstaged work, including other edits to the same file. If repository instructions exclude plan artifacts from Git, keep checkpoints local. Verify the combined stage using its acceptance check before advancing. If integration fails, reopen the affected task or add an unchecked repair item and record the blocker.
 
 ## Stage boundaries
 
-**Manual mode.** Run one stage, summarize verified work and stop. Give the exact resume invocation, such as `$codex-orchestrate docs/orchestrate/plan.md`, for the current or a fresh Codex session.
+**Manual mode.** Run one stage, summarize verified work and stop. Give the exact resume invocation, such as `$codex-orchestrate docs/orchestrate/2026-11-26-cli-config-migration-plan.md`, for the current or a fresh Codex session.
 
 **Auto mode.** Assign one fresh runner at a time the skill path, plan path, stage number, and instruction to run only that stage. Select the runner by the most demanding work it must do itself. A stage of mechanical edits and known checks can run entirely on Luna/low. The runner handles work at its own tier directly, delegates other tasks by the table when available, and returns checkpoint and check results. If a new decision exceeds its tier and it cannot delegate, it hands the evidence to the coordinator for resolution before advancing. It never starts the next stage. If fresh runners are unavailable, disclose that and apply the same checkpoints locally. After each stage, re-read the checklist and verify the acceptance result. Stop for a reported blocker. If a runner returns early without a blocker, reconcile its work and retry the unfinished stage once. Stop if still incomplete. Report completion after the final stage passes.
 
